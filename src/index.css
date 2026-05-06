@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #10b981;
+  --color-primary-dark: #065f46;
+  --color-secondary: #fcd34d;
+  --color-accent: #3b82f6;
+  --color-background: #e8f3e9;
+  --color-surface: #ffffff;
+  --color-text-main: #2d4f32;
+  --color-text-muted: #5a6d5c;
+  
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+  @apply bg-[--color-background] text-[--color-text-main] font-sans;
+  background-image: 
+    radial-gradient(circle at 0% 0%, #d1e7d3 0%, transparent 40%),
+    radial-gradient(circle at 100% 100%, #fdf5e6 0%, transparent 40%);
+  min-height: 100vh;
+}
+
+@utility glass {
+  @apply bg-white/40 backdrop-blur-md border border-white/30 shadow-sm transition-all;
+}
+
+@utility item-card {
+  @apply glass hover:scale-105 transition-transform cursor-pointer rounded-[2rem] p-4;
+}
+
+@utility mana-bar {
+  @apply h-2 bg-blue-100 rounded-full overflow-hidden;
+}
+
+@utility mana-fill {
+  @apply h-full bg-blue-500 rounded-full transition-all duration-300 shadow-[0_0_8px_rgba(59,130,246,0.4)];
+}
+
+.path-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  background: #86bc91;
+  opacity: 0.3;
+  transform: translateX(-50%);
+  z-index: 0;
+  border-left: 2px dashed #2d4f32;
+}
+
