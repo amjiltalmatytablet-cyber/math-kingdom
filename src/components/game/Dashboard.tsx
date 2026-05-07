@@ -5,6 +5,7 @@ import { getWelcomeMessage } from '../../lib/gemini';
 import { cn } from '../../lib/utils';
 import { WORLDS, World } from '../../data/worlds';
 import type { UserStats } from '../../App';
+import { useLanguage } from '../../lib/i18n';
 
 interface DashboardProps {
   stats: UserStats;
@@ -12,6 +13,7 @@ interface DashboardProps {
 }
 
 export function Dashboard({ stats, onStartQuest }: DashboardProps) {
+  const { t, language } = useLanguage();
   const [welcome, setWelcome] = useState("Preparing your arrival...");
   const [currentWorld, setCurrentWorld] = useState<World>(
     WORLDS.find(w => w.id === stats.currentWorldId) || WORLDS[0]
@@ -54,7 +56,7 @@ export function Dashboard({ stats, onStartQuest }: DashboardProps) {
                 )}
               >
                 {isWorldLocked && <Lock size={12} />}
-                {w.name}
+                {w.name[language]}
               </button>
             );
           })}
@@ -68,9 +70,9 @@ export function Dashboard({ stats, onStartQuest }: DashboardProps) {
             animate={{ opacity: 1, x: 0 }}
             className="space-y-2"
           >
-            <h2 className="text-5xl font-serif italic text-[#2D4F32]">{currentWorld.name}</h2>
+            <h2 className="text-5xl font-serif italic text-[#2D4F32]">{currentWorld.name[language]}</h2>
             <p className="text-[#5A6D5C] text-sm font-semibold tracking-widest uppercase opacity-70">
-              {currentWorld.description}
+              {currentWorld.description[language]}
             </p>
           </motion.div>
         </div>
@@ -132,10 +134,10 @@ export function Dashboard({ stats, onStartQuest }: DashboardProps) {
                     </motion.button>
                     
                     <p className={cn(
-                      "mt-4 text-xs font-black uppercase tracking-widest transition-transform",
+                      "mt-4 text-xs font-black uppercase tracking-widest transition-transform text-center",
                       isLocked ? "text-slate-400" : "text-[#2D4F32]"
                     )}>
-                      {level.name}
+                      {level.name[language]}
                     </p>
                   </div>
                 </div>
@@ -156,7 +158,7 @@ export function Dashboard({ stats, onStartQuest }: DashboardProps) {
             </div>
             <div>
               <h3 className="font-serif italic text-[#2D4F32] text-2xl">{stats.displayName}</h3>
-              <p className="text-[10px] text-[#5A6D5C] uppercase tracking-[0.3em] font-black">Level {Math.floor(stats.xp / 100) + 1} Knight</p>
+              <p className="text-[10px] text-[#5A6D5C] uppercase tracking-[0.3em] font-black">{t('xp')} {Math.floor(stats.xp / 100) + 1} Knight</p>
             </div>
           </div>
           <div className="space-y-4 relative z-10">
@@ -178,7 +180,7 @@ export function Dashboard({ stats, onStartQuest }: DashboardProps) {
           <div className="absolute top-0 right-0 p-4 opacity-10 text-[10rem] group-hover:scale-110 transition-transform font-serif italic shrink-0">S</div>
           <div className="flex items-center gap-3 mb-6 relative z-10">
             <div className="w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center text-xs font-black">ORC</div>
-            <span className="text-xs font-black uppercase tracking-[0.3em] text-emerald-200">The Oracle's Scroll</span>
+            <span className="text-xs font-black uppercase tracking-[0.3em] text-emerald-200">{language === 'kk' ? 'Көріпкел шиыршығы' : "The Oracle's Scroll"}</span>
           </div>
           <p className="text-xl italic leading-relaxed text-emerald-50 relative z-10 mb-8 font-medium">
             "{welcome}"
@@ -187,15 +189,15 @@ export function Dashboard({ stats, onStartQuest }: DashboardProps) {
             onClick={() => onStartQuest(currentWorld.levels[0].id)}
             className="w-full py-5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl font-black text-sm transition-all uppercase tracking-[0.2em] shadow-xl shadow-emerald-900/40 active:scale-95"
           >
-            Enter {currentWorld.name}
+            {language === 'kk' ? 'Кіру' : 'Enter'} {currentWorld.name[language]}
           </button>
         </div>
 
         {/* Achievement Preview */}
         <div className="bg-white/40 backdrop-blur-md rounded-[3rem] p-8 border border-white/50 space-y-6">
           <div className="flex justify-between items-center">
-            <h3 className="font-black text-xs uppercase tracking-widest text-[#2D4F32]">Latest Trophies</h3>
-            <span className="text-[10px] text-emerald-700 font-bold uppercase underline cursor-pointer hover:text-emerald-500">Hall of Fame</span>
+            <h3 className="font-black text-xs uppercase tracking-widest text-[#2D4F32]">{language === 'kk' ? 'Соңғы трофейлер' : 'Latest Trophies'}</h3>
+            <span className="text-[10px] text-emerald-700 font-bold uppercase underline cursor-pointer hover:text-emerald-500">{language === 'kk' ? 'Даңқ залы' : 'Hall of Fame'}</span>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-white rounded-2xl p-4 border border-emerald-50 text-center shadow-sm hover:scale-105 transition-transform">

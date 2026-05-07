@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Trophy, Star, TrendingUp, Sparkles, Brain, History } from 'lucide-react';
+import { Trophy, Star, TrendingUp, Sparkles, Brain, History, Globe } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { UserStats } from '../../App';
 import { getProfileAnalysis } from '../../lib/gemini';
 import { supabase } from '../../lib/supabase';
+import { useLanguage } from '../../lib/i18n';
+import { cn } from '../../lib/utils';
 
 const MOCK_CHART_DATA = [
   { day: 'Mon', xp: 120 },
@@ -21,6 +23,7 @@ interface ProfileProps {
 }
 
 export function Profile({ stats }: ProfileProps) {
+  const { t, language, setLanguage } = useLanguage();
   const [analysis, setAnalysis] = useState("The scrolls are being decoded...");
   const [mistakes, setMistakes] = useState<{ type: string, count: number }[]>([]);
 
@@ -62,18 +65,38 @@ export function Profile({ stats }: ProfileProps) {
         
         <div className="text-center md:text-left space-y-4 relative z-10">
           <div className="space-y-1">
-             <span className="text-[10px] font-black tracking-[0.5em] uppercase text-emerald-300/60">Knight of the Realm</span>
+             <span className="text-[10px] font-black tracking-[0.5em] uppercase text-emerald-300/60">{language === 'kk' ? 'Патшалық батыры' : 'Knight of the Realm'}</span>
              <h2 className="text-5xl font-serif italic tracking-tight">{stats.displayName}</h2>
           </div>
           <div className="flex flex-wrap justify-center md:justify-start gap-6">
             <div className="flex items-center gap-2 text-emerald-100/70 font-bold text-sm">
               <Trophy size={18} className="text-secondary" />
-              <span>Rank: Math Explorer</span>
+              <span>Rank: {language === 'kk' ? 'Математика зерттеушісі' : 'Math Explorer'}</span>
             </div>
-            <div className="flex items-center gap-2 text-emerald-100/70 font-bold text-sm">
-              <History size={18} className="text-emerald-400" />
-              <span>Enlisted: May 2026</span>
-            </div>
+          </div>
+        </div>
+
+        {/* Language Selection in Profile */}
+        <div className="absolute top-8 right-8 flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-white/50 mb-2">
+            <Globe size={14} />
+            <span className="text-[10px] font-black uppercase tracking-widest">{t('language')}</span>
+          </div>
+          <div className="flex gap-2">
+            {['en', 'kk'].map((lang) => (
+              <button
+                key={lang}
+                onClick={() => setLanguage(lang as any)}
+                className={cn(
+                  "px-3 py-1.5 rounded-xl text-xs font-black uppercase transition-all backdrop-blur-md border",
+                  language === lang 
+                    ? "bg-white text-[#2D4F32] border-white shadow-xl shadow-white/10" 
+                    : "bg-white/5 text-white/50 border-white/10 hover:bg-white/10"
+                )}
+              >
+                {lang}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -85,9 +108,9 @@ export function Profile({ stats }: ProfileProps) {
             <div className="space-y-1">
                <h3 className="text-2xl font-serif italic text-[#2D4F32] flex items-center gap-3">
                  <TrendingUp size={24} className="text-emerald-500" />
-                 Growth Trajectory
+                 {language === 'kk' ? 'Даму траекториясы' : 'Growth Trajectory'}
                </h3>
-               <p className="text-xs text-[#5A6D5C] font-bold uppercase tracking-widest">Experience mastery over time</p>
+               <p className="text-xs text-[#5A6D5C] font-bold uppercase tracking-widest">{language === 'kk' ? 'Уақыт бойынша машықтану' : 'Experience mastery over time'}</p>
             </div>
             <div className="bg-emerald-50 px-4 py-2 rounded-xl">
                <span className="text-sm font-black text-emerald-700 uppercase tracking-tighter">Total XP: {stats.xp}</span>
@@ -132,7 +155,7 @@ export function Profile({ stats }: ProfileProps) {
           <div className="space-y-6 relative z-10">
             <div className="flex items-center gap-3 text-emerald-300">
               <Brain size={32} />
-              <h3 className="text-xl font-black uppercase tracking-widest">The Oracle</h3>
+              <h3 className="text-xl font-black uppercase tracking-widest">{t('learningAnalysis')}</h3>
             </div>
             <p className="text-emerald-50 text-lg italic leading-relaxed font-medium">
               "{analysis}"
@@ -140,25 +163,24 @@ export function Profile({ stats }: ProfileProps) {
           </div>
 
           <div className="pt-8 border-t border-white/10 space-y-6 relative z-10">
-            <h4 className="font-black text-xs text-white/50 uppercase tracking-[0.3em]">Skill Attunement</h4>
+            <h4 className="font-black text-xs text-white/50 uppercase tracking-[0.3em]">{language === 'kk' ? 'Шеберлік үйлесімі' : 'Skill Attunement'}</h4>
             <div className="space-y-3">
                {mistakes.length > 0 ? (
                  mistakes.map(m => (
                     <div key={m.type} className="flex items-center justify-between bg-white/5 px-4 py-3 rounded-2xl border border-white/50">
                        <span className="text-white font-bold">{m.type}</span>
-                       <span className="text-red-400 font-black text-xs uppercase tracking-tighter">{m.count} Blunders</span>
+                       <span className="text-red-400 font-black text-xs uppercase tracking-tighter">{m.count} {language === 'kk' ? 'Қателіктер' : 'Blunders'}</span>
                     </div>
                  ))
                ) : (
-                 <p className="text-xs text-emerald-200/40 italic">Your logic is unflappable, explorer.</p>
+                 <p className="text-xs text-emerald-200/40 italic">{language === 'kk' ? 'Сіздің логикаңыз керемет!' : 'Your logic is unflappable, explorer.'}</p>
                )}
             </div>
           </div>
         </motion.div>
       </div>
 
-      {/* Achievements Bento Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-12">
         {['Pathfinder', 'Gold Hoarder', 'Number Sage', 'Guardian'].map((title, i) => (
           <div key={title} className="bg-white/40 backdrop-blur rounded-3xl p-8 flex flex-col items-center justify-center text-center gap-4 group hover:bg-[#2D4F32] hover:scale-105 transition-all cursor-pointer border border-white shadow-sm">
             <div className="p-4 bg-emerald-100 rounded-2xl group-hover:bg-emerald-500 transition-colors shadow-inner">

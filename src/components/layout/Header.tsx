@@ -2,6 +2,7 @@ import { Flame, Heart, Coins, Star, User } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { UserStats, Page } from '../../App';
 import { cn } from '../../lib/utils';
+import { useLanguage } from '../../lib/i18n';
 
 interface HeaderProps {
   stats: UserStats;
@@ -9,6 +10,7 @@ interface HeaderProps {
 }
 
 export function Header({ stats, onNavigate }: HeaderProps) {
+  const { t, language } = useLanguage();
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-8 py-4 flex items-center justify-between pointer-events-none">
       <div className="flex items-center gap-4 pointer-events-auto">
@@ -18,20 +20,20 @@ export function Header({ stats, onNavigate }: HeaderProps) {
         >
           <span className="text-2xl">🏰</span>
         </button>
-        <h1 className="text-[#2D4F32] font-bold text-xl tracking-tight uppercase hidden sm:block">Math Kingdom</h1>
+        <h1 className="text-[#2D4F32] font-bold text-xl tracking-tight uppercase hidden sm:block">{t('landingTitle')}</h1>
       </div>
 
       <div className="flex items-center gap-4 pointer-events-auto">
         {/* Streak */}
         <div className="bg-white/60 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/50 flex items-center gap-2 shadow-sm">
           <Flame className={cn("w-5 h-5", stats.streak > 0 ? "text-orange-500" : "text-slate-300")} />
-          <span className="font-bold text-[#2D4F32]">{stats.streak} Days</span>
+          <span className="font-bold text-[#2D4F32]">{stats.streak} {language === 'kk' ? 'Күн' : 'Days'}</span>
         </div>
 
         {/* Mana */}
         <div className="bg-white/60 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/50 flex flex-col gap-1 shadow-sm w-32 hidden md:flex">
           <div className="flex justify-between text-[10px] uppercase font-bold text-blue-600 tracking-wider">
-            <span>Mana</span>
+            <span>{t('mana')}</span>
             <span>{stats.mana} / {stats.maxMana}</span>
           </div>
           <div className="mana-bar">

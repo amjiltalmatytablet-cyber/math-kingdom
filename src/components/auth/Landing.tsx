@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sword, Shield, Sparkles, Wand2, Mail, Lock, User as UserIcon, LogIn, ChevronRight, UserPlus } from 'lucide-react';
+import { Sword, Shield, Sparkles, Wand2, Mail, Lock, User as UserIcon, LogIn, ChevronRight, UserPlus, Globe } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { useLanguage } from '../../lib/i18n';
 
 export function Landing() {
+  const { t, language, setLanguage } = useLanguage();
   const [mode, setMode] = useState<'landing' | 'login' | 'signup'>('landing');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,7 +26,7 @@ export function Landing() {
       if (sbError) throw sbError;
     } catch (err) {
       console.error("Login failed:", err);
-      setError("Портал тұрақсыз. Кейінірек көріңіз.");
+      setError(language === 'kk' ? "Портал тұрақсыз. Кейінірек көріңіз." : "Portal unstable. Try again later.");
     }
   };
 
@@ -34,7 +36,7 @@ export function Landing() {
     setError(null);
 
     if (mode === 'signup' && password !== confirmPassword) {
-      setError("The magic keys do not match. Check your password repetition.");
+      setError(language === 'kk' ? "Сиқырлы кілттер сәйкес келмейді." : "The magic keys do not match.");
       setLoading(false);
       return;
     }
@@ -58,8 +60,8 @@ export function Landing() {
       }
     } catch (err: any) {
       setError(err.message.includes('Invalid login credentials') 
-        ? "This key does not fit the castle gates. Check your password." 
-        : "The spell failed. Check your coordinates (email).");
+        ? (language === 'kk' ? "Бұл кілт қақпаға сәйкес келмейді." : "This key does not fit the gates.") 
+        : (language === 'kk' ? "Сиқыр іске аспады. Координаттарды тексеріңіз." : "The spell failed. Check your coordinates."));
     } finally {
       setLoading(false);
     }
@@ -71,30 +73,22 @@ export function Landing() {
       <div className="absolute inset-0 z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[140px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-600/20 rounded-full blur-[140px]" />
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-30" />
         
-        {/* Floating Particles */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {[...Array(20)].map((_, i) => (
-            <motion.div
-              key={i}
-              className="absolute w-1 h-1 bg-white rounded-full"
-              initial={{ 
-                x: Math.random() * 100 + "%", 
-                y: Math.random() * 100 + "%", 
-                opacity: Math.random() 
-              }}
-              animate={{ 
-                y: [null, "-20px", "20px"], 
-                opacity: [0.2, 0.6, 0.2] 
-              }}
-              transition={{ 
-                duration: 3 + Math.random() * 5, 
-                repeat: Infinity, 
-                ease: "easeInOut" 
-              }}
-              style={{ left: Math.random() * 100 + "%", top: Math.random() * 100 + "%" }}
-            />
+        {/* Language Switcher */}
+        <div className="absolute top-6 right-6 z-50 flex gap-2">
+          {['en', 'kk'].map((lang) => (
+            <button
+              key={lang}
+              onClick={() => setLanguage(lang as any)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-tighter transition-all backdrop-blur-md border",
+                language === lang 
+                  ? "bg-yellow-400 text-black border-yellow-300 shadow-lg shadow-yellow-500/20" 
+                  : "bg-white/5 text-white/50 border-white/10 hover:bg-white/10"
+              )}
+            >
+              {lang}
+            </button>
           ))}
         </div>
       </div>
@@ -117,11 +111,11 @@ export function Landing() {
                 <Sparkles className="text-white" size={48} />
               </motion.div>
               <div className="space-y-2">
-                <h1 className="text-6xl font-serif italic text-white tracking-tight">Math Kingdom</h1>
+                <h1 className="text-6xl font-serif italic text-white tracking-tight">{t('landingTitle')}</h1>
                 <p className="text-emerald-100/60 uppercase tracking-[0.4em] font-black text-xs">Knowledge & Magic</p>
               </div>
               <p className="text-blue-100/70 text-lg leading-relaxed max-w-md mx-auto italic font-medium">
-                "Сенің саяхатың осы жерден басталады! Математика әлемінің құпияларын меңгеріп, ұлы данышпанға айнал."
+                {t('landingSubtitle')}
               </p>
             </div>
 
@@ -131,14 +125,14 @@ export function Landing() {
                 className="group relative h-20 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 text-white rounded-[2rem] font-black text-xl transition-all shadow-xl hover:shadow-orange-500/20 active:translate-y-1 border-b-8 border-orange-700 flex items-center justify-center gap-3 uppercase tracking-widest"
               >
                 <UserPlus size={24} className="group-hover:scale-110 transition-transform" />
-                Қатарға қосылу!
+                {t('signup')}
               </button>
               <button
                 onClick={() => setMode('login')}
                 className="h-20 bg-white/5 hover:bg-white/10 text-white rounded-[2rem] font-black text-xl border border-white/10 transition-all flex items-center justify-center gap-3 uppercase tracking-widest backdrop-blur-md"
               >
                 <LogIn size={24} />
-                Қамалға кіру
+                {t('login')}
               </button>
             </div>
             
@@ -147,7 +141,7 @@ export function Landing() {
               className="w-full h-16 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-2xl font-bold flex items-center justify-center gap-3 transition-colors"
             >
               <img src="https://www.google.com/favicon.ico" alt="Google" className="w-5 h-5 grayscale" />
-              Google арқылы кіру
+              {language === 'kk' ? 'Google арқылы кіру' : 'Sign in with Google'}
             </button>
           </motion.div>
         ) : (
@@ -162,17 +156,14 @@ export function Landing() {
               onClick={() => setMode('landing')}
               className="text-yellow-400 hover:text-yellow-300 text-xs font-black uppercase tracking-widest flex items-center gap-1 group"
             >
-              <ChevronRight size={14} className="rotate-180 group-hover:-translate-x-1 transition-transform" /> Артқа
+              <ChevronRight size={14} className="rotate-180 group-hover:-translate-x-1 transition-transform" /> {t('back')}
             </button>
 
             <div className="flex justify-between items-end">
               <div className="space-y-2">
                 <h2 className="text-3xl font-serif italic text-white">
-                  {mode === 'signup' ? 'Батырлар тізімі' : 'Қамал есігі'}
+                  {mode === 'signup' ? t('signup') : t('login')}
                 </h2>
-                <p className="text-blue-100/50 text-sm italic">
-                  {mode === 'signup' ? '"Сенің есімің тарихта қалады."' : '"Қош келдің, Батыр!"'}
-                </p>
               </div>
               <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-3xl border border-white/10">
                 {mode === 'signup' ? '⚔️' : '🏰'}
@@ -191,7 +182,7 @@ export function Landing() {
                       <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-yellow-400/50" size={18} />
                       <input 
                         type="text" 
-                        placeholder="Сенің есімің (лақап атың)"
+                        placeholder={t('username')}
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         required
@@ -207,7 +198,7 @@ export function Landing() {
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-yellow-400/50" size={18} />
                   <input 
                     type="email" 
-                    placeholder="Сиқырлы поштаң"
+                    placeholder={t('email')}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -221,7 +212,7 @@ export function Landing() {
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-yellow-400/50" size={18} />
                   <input 
                     type="password" 
-                    placeholder="Сиқырлы кілт (Password)"
+                    placeholder={t('password')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -241,7 +232,7 @@ export function Landing() {
                       <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-yellow-400/50" size={18} />
                       <input 
                         type="password" 
-                        placeholder="Кілтті қайтала"
+                        placeholder={language === 'kk' ? "Құпия сөзді қайталаңыз" : "Confirm password"}
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
@@ -270,18 +261,18 @@ export function Landing() {
                 {loading ? (
                   <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto" />
                 ) : (
-                  <span>{mode === 'signup' ? 'Тіркелу' : 'Саяхатты жалғастыру'}</span>
+                  <span>{mode === 'signup' ? t('signup') : t('login')}</span>
                 )}
               </button>
             </form>
 
             <p className="text-center text-xs text-white/30">
-              {mode === 'signup' ? 'Тіркеліп қойдың ба?' : 'Аккаунтың жоқ па?'}
+              {mode === 'signup' ? t('haveAccount') : t('noAccount')}
               <button 
                 onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}
                 className="ml-2 text-yellow-400 font-bold hover:underline"
               >
-                {mode === 'signup' ? 'Кіру' : 'Тіркелу'}
+                {mode === 'signup' ? t('login') : t('signup')}
               </button>
             </p>
           </motion.div>

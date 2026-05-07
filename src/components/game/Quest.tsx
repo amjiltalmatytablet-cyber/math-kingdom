@@ -7,6 +7,7 @@ import type { UserStats } from '../../App';
 import { cn } from '../../lib/utils';
 import { generateQuestionSet } from '../../services/mathService';
 import { WORLDS } from '../../data/worlds';
+import { useLanguage } from '../../lib/i18n';
 
 interface QuestProps {
   levelId: string;
@@ -15,6 +16,7 @@ interface QuestProps {
 }
 
 export function Quest({ levelId, stats, onExit }: QuestProps) {
+  const { t, language } = useLanguage();
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'wrong', message: string } | null>(null);
@@ -23,8 +25,8 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
 
   // Generate questions based on level and world
   const questions = useMemo(() => {
-    return generateQuestionSet(levelId, stats.currentWorldId, 5);
-  }, [levelId, stats.currentWorldId]);
+    return generateQuestionSet(levelId, stats.currentWorldId, 5, language);
+  }, [levelId, stats.currentWorldId, language]);
 
   const currentQuestion = questions[currentStep];
   const progress = (currentStep / questions.length) * 100;
@@ -33,7 +35,7 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
     if (!selectedAnswer) return;
 
     if (selectedAnswer === currentQuestion.answer) {
-      setFeedback({ type: 'correct', message: "Glorious! You found the truth, Brave Knight." });
+      setFeedback({ type: 'correct', message: language === 'kk' ? "Керемет! Сіз шындықты таптыңыз, Батыр." : "Glorious! You found the truth, Brave Knight." });
       
       // Award 10 XP per correct answer immediately
       try {
@@ -165,8 +167,8 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
           />
         </motion.div>
         <div className="space-y-2">
-          <h2 className="text-4xl font-serif italic text-[#2D4F32]">Kingdom Victory!</h2>
-          <p className="text-[#5A6D5C]">You have successfully navigated the Valley of Numbers.</p>
+          <h2 className="text-4xl font-serif italic text-[#2D4F32]">{language === 'kk' ? 'Патшалық Жеңісі!' : "Kingdom Victory!"}</h2>
+          <p className="text-[#5A6D5C]">{language === 'kk' ? 'Сіз бұл квестті сәтті аяқтадыңыз.' : "You have successfully navigated the terrain."}</p>
         </div>
         <div className="flex justify-center gap-4">
           <div className="bg-white/60 px-6 py-3 rounded-2xl border border-emerald-100 flex items-center gap-2 shadow-sm">
@@ -177,7 +179,7 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
           </div>
         </div>
         <button onClick={onExit} className="w-full bg-[#2D4F32] text-white py-4 rounded-2xl font-bold shadow-xl hover:bg-[#1f3823] transition-colors uppercase tracking-widest">
-          Continue Adventure
+          {t('continue')}
         </button>
       </div>
     );
@@ -190,11 +192,11 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
            <X className="text-red-500" size={64} />
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-serif italic text-[#2D4F32]">Will Faltering...</h2>
-          <p className="text-[#5A6D5C]">Your spirit is weary. Rest in the map or drink an elixir from the shop to regain your strength.</p>
+          <h2 className="text-3xl font-serif italic text-[#2D4F32]">{language === 'kk' ? 'Күш сарқылды...' : 'Will Faltering...'}</h2>
+          <p className="text-[#5A6D5C]">{language === 'kk' ? 'Сіздің манаңыз бітті. Демалыңыз немесе дүкеннен эликсир алыңыз.' : 'Your spirit is weary. Rest in the map or drink an elixir from the shop to regain your strength.'}</p>
         </div>
         <button onClick={onExit} className="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold uppercase tracking-widest shadow-lg">
-          Retreat to Rest
+          {language === 'kk' ? 'Демалысқа шегіну' : 'Retreat to Rest'}
         </button>
       </div>
     )
@@ -224,7 +226,7 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
           <div className="absolute top-0 right-0 p-8 opacity-5 text-9xl pointer-events-none">📜</div>
           
           <div className="space-y-4 relative z-10">
-            <span className="text-[10px] font-black text-emerald-600 tracking-[0.3em] uppercase">Current Objective</span>
+            <span className="text-[10px] font-black text-emerald-600 tracking-[0.3em] uppercase">{language === 'kk' ? 'Ағымдағы мақсат' : 'Current Objective'}</span>
             <h2 className="text-3xl font-serif italic text-[#2D4F32] leading-tight max-w-[90%]">
               {currentQuestion.text}
             </h2>
@@ -262,7 +264,7 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
                   : "bg-emerald-100 text-emerald-300 cursor-not-allowed border border-emerald-200"
               )}
             >
-              Examine Truth
+              {language === 'kk' ? 'Шындықты тексеру' : 'Examine Truth'}
             </button>
           ) : (
             <motion.div 
@@ -279,7 +281,7 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
                 </div>
                 <div>
                   <h4 className={cn("font-black text-xl mb-1", feedback.type === 'correct' ? "text-emerald-50" : "text-orange-800 uppercase tracking-tighter")}>
-                    {feedback.type === 'correct' ? "Brilliant Discovery!" : "The Sage Advises..."}
+                    {feedback.type === 'correct' ? (language === 'kk' ? "Керемет жаңалық!" : "Brilliant Discovery!") : (language === 'kk' ? "Ақылманның кеңесі..." : "The Sage Advises...")}
                   </h4>
                   <p className={cn("text-base leading-relaxed max-w-md italic", feedback.type === 'correct' ? "text-emerald-100" : "text-orange-700")}>
                     "{feedback.message}"
@@ -293,7 +295,7 @@ export function Quest({ levelId, stats, onExit }: QuestProps) {
                   feedback.type === 'correct' ? "bg-white text-emerald-700" : "bg-orange-500 text-white"
                 )}
               >
-                {feedback.type === 'correct' ? "Forward" : "Reflect"}
+                {feedback.type === 'correct' ? (language === 'kk' ? 'Алға' : "Forward") : (language === 'kk' ? 'Талдау' : "Reflect")}
                 <ArrowRight size={24} />
               </button>
             </motion.div>
